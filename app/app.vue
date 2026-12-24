@@ -38,8 +38,33 @@ async function bootstrapData() {
   }
 }
 
+const sharedReady = ref(false);
+const neon = useNeon();
+
+async function loadSharedPage() {
+  bootstrapError.value = null;
+  try {
+    const { data, error } = await neon.rpc('shared_page', { owner_id: sharedUserId });
+    if (error) throw error;
+    if (!data) {
+      bootstrapError.value = 'This page is private or unavailable.';
+      return;
+    }
+    reference.layers = data.layers;
+    reference.vibes = data.vibes;
+    reference.wishCategories = data.wishCategories;
+    combosStore.combos = data.combos;
+    notesStore.notes = data.notes;
+    wishlistStore.notesByCategory = data.wishlist;
+    sharedReady.value = true;
+  } catch {
+    bootstrapError.value = 'Couldn’t load this shared page.';
+  }
+}
+
 onMounted(async () => {
-  await auth.init();
+  if (viewingSharedPage) await loadSharedPage();
+  else await auth.init();
 });
 
 watch(
@@ -78,24 +103,29 @@ const navHidden = computed(() => !!editor.value);
 </script>
 
 <template>
-  <div v-if="!auth.ready" />
-  <AuthScreen v-else-if="!auth.user" />
+  <div v-if="viewingSharedPage ? !sharedReady && !bootstrapError : !auth.ready" />
+  <AuthScreen v-else-if="!viewingSharedPage && !auth.user" />
   <div
     v-else-if="bootstrapError"
     class="app-shell"
     style="align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center"
   >
     <p style="color: var(--text-dim); font-size: 14px; margin: 0">{{ bootstrapError }}</p>
-    <UiPrimaryButton @click="bootstrapData">Try again</UiPrimaryButton>
+    <UiPrimaryButton @click="viewingSharedPage ? loadSharedPage() : bootstrapData()">Try again</UiPrimaryButton>
   </div>
   <div v-else class="app-shell">
+    <div v-if="viewingSharedPage" class="kicker" style="text-align: center; padding: 12px">Shared lab · Read only</div>
     <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative">
       <ScreensCombosScreen v-if="tab === 'combos'" @open="openCombo" @new="openNew" />
       <ScreensWishListScreen v-else-if="tab === 'wish'" />
       <ScreensReportScreen v-else-if="tab === 'report'" @open="openCombo" />
       <ScreensNotesScreen v-else-if="tab === 'notes'" />
 
-      <div v-if="editor" class="editor-overlay">
+      <Sheet v-if="editor && viewingSharedPage" title="Combination" @close="closeEditor">
+        <CardsComboCard :combo="editor.combo" />
+        <p style="white-space: pre-wrap">{{ editor.combo.note }}</p>
+      </Sheet>
+      <div v-else-if="editor" class="editor-overlay">
         <ScreensComboEditorScreen
           :key="editor.combo.id ?? 'new'"
           :combo="editor.combo"

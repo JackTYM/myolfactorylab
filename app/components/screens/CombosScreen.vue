@@ -93,7 +93,8 @@ function clearAll() {
     </div>
     <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 4px">
       <div class="kicker">{{ combosStore.combos.length }} Combination{{ combosStore.combos.length === 1 ? '' : 's' }}</div>
-      <UiIconButton icon="plus" :size="20" @click="emit('new')" />
+      <SharePage v-if="!viewingSharedPage" />
+      <UiIconButton v-if="!viewingSharedPage" icon="plus" :size="20" @click="emit('new')" />
     </div>
     <div style="flex-shrink: 0; padding: 12px 18px 4px">
       <div style="display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 12px; background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--hairline)">
@@ -129,7 +130,8 @@ function clearAll() {
       </FilterChip>
     </div>
     <div class="ol-scroll" style="flex: 1; padding: 2px 18px 18px">
-      <ScreensEmptyCombos v-if="combosStore.combos.length === 0" @new="emit('new')" />
+      <p v-if="viewingSharedPage && !combosStore.combos.length">No combinations yet.</p>
+      <ScreensEmptyCombos v-else-if="combosStore.combos.length === 0" @new="emit('new')" />
       <div v-else-if="filtered.length === 0" style="text-align: center; padding: 60px 20px; color: var(--text-faint)">
         <Icon name="search" :size="30" style="margin: 0 auto 12px; color: var(--text-faint)" />
         <div style="font-family: var(--serif); font-size: 18px; color: var(--text-dim)">No matching combos</div>

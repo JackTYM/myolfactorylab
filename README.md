@@ -12,6 +12,18 @@ Nuxt 4 / Vue 3 static SPA, deployed to Cloudflare Pages, backed by:
 - **Cloudflare R2** — combo photos, written through the one authenticated Cloudflare Pages
   Function in this app (`functions/api/photos.ts`); reads go straight to R2's public URL.
 
+## Read-only sharing
+
+On Combos, choose **Share → Enable sharing → Copy link**. Anyone with the user ID
+can open `/?view=<user-id>` without signing in and see all four tabs, including notes,
+photos and usage history. Sharing defaults to off. **Stop sharing** blocks future page
+loads. Existing copies and direct public photo URLs remain accessible. Re-enabling
+sharing restores the same link.
+
+Apply migration `0004_shared_pages.sql` before deploying the client. The Neon Data API
+uses the anonymous role for signed-out viewers. The `shared_page` function checks
+the owner's opt-in and returns only that owner's display data.
+
 ## Local development
 
 ```bash

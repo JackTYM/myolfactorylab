@@ -23,7 +23,7 @@ const TABS = [
   >
     <template v-for="t in TABS" :key="t.key">
       <button
-        v-if="t.center"
+        v-if="t.center && !viewingSharedPage"
         type="button"
         style="display: flex; flex-direction: column; align-items: center; gap: 5px; margin-top: -22px; flex: 1"
         @click="emit('new')"
@@ -40,7 +40,7 @@ const TABS = [
         <span class="mono" style="font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint)">{{ t.label }}</span>
       </button>
       <button
-        v-else
+        v-else-if="!t.center"
         type="button"
         :style="{
           display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', flex: 1, paddingTop: '4px',

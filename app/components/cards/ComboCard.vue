@@ -57,7 +57,8 @@ function onShowNote() {
     <div style="position: relative">
       <UiDropPhoto :photo-key="combo.photoKey" :combo-id="combo.id!" readonly />
       <span v-if="combo.vibe" :style="{ position: 'absolute', left: '0', top: '0', bottom: '0', width: '4px', background: vibeColor }" />
-      <div style="position: absolute; top: 8px; right: 8px">
+      <Icon v-if="viewingSharedPage && combo.favorite" name="heart" fill :size="18" style="position: absolute; top: 12px; right: 12px; color: var(--stat-neg)" />
+      <div v-if="!viewingSharedPage" style="position: absolute; top: 8px; right: 8px">
         <span style="display: flex; align-items: center; border-radius: 999px; background: rgba(10,8,7,0.55); backdrop-filter: blur(6px)">
           <UiHeartButton :active="combo.favorite" :size="18" @toggle="onToggleFav" />
           <button
@@ -107,7 +108,7 @@ function onShowNote() {
       <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px">
         <h3 style="margin: 0; font-family: var(--serif); font-weight: 600; font-size: 20px; line-height: 1.06; color: var(--text-hi); text-wrap: pretty">{{ title }}</h3>
         <div style="flex-shrink: 0; padding-top: 2px" @click.stop>
-          <UiRatingStars :value="combo.rating" :max="3" :size="15" @set-rating="onSetRating" />
+          <UiRatingStars :readonly="viewingSharedPage" :value="combo.rating" :max="3" :size="15" @set-rating="onSetRating" />
         </div>
       </div>
       <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px">

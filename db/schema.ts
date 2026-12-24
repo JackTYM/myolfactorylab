@@ -130,3 +130,11 @@ export const wishCategories = pgTable(
     crudPolicy({ role: authenticatedRole, read: authUid(table.userId), modify: authUid(table.userId) }),
   ]
 ).enableRLS();
+
+export const sharedPages = pgTable(
+  'shared_pages',
+  { userId: ownerId().primaryKey() },
+  (table) => [
+    crudPolicy({ role: authenticatedRole, read: authUid(table.userId), modify: authUid(table.userId) }),
+  ]
+).enableRLS();

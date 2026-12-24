@@ -7,7 +7,7 @@ export default defineNuxtPlugin(() => {
   // against the current origin here rather than baking a fixed domain in at build time.
   const authUrl = new URL(config.public.neonAuthUrl, window.location.origin).toString();
   const client = createClient({
-    auth: { url: authUrl },
+    auth: { url: authUrl, allowAnonymous: viewingSharedPage },
     dataApi: { url: config.public.neonDataApiUrl },
   });
   return { provide: { neon: client } };

@@ -25,7 +25,7 @@ function onChange(cat: string, v: string) {
   <div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
     <AppHeader :kicker="`${filledCount} of ${categories.length} noted`" title="Wish List" />
     <div class="ol-scroll" style="flex: 1; padding: 14px 18px 18px">
-      <p style="margin: 0 0 16px; font-size: 13px; color: var(--text-dim); line-height: 1.55">Jot down what you're hunting for under each category.</p>
+      <p v-if="!viewingSharedPage" style="margin: 0 0 16px; font-size: 13px; color: var(--text-dim); line-height: 1.55">Jot down what you're hunting for under each category.</p>
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px">
         <div
           v-for="cat in categories"
@@ -43,7 +43,8 @@ function onChange(cat: string, v: string) {
             <span style="font-family: var(--serif); font-size: 18px; color: var(--text-hi)">{{ cat }}</span>
             <span v-if="(wishlist.notesByCategory[cat] || '').trim()" style="margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--brass)" />
           </div>
-          <UiTextArea
+          <div v-if="viewingSharedPage" style="white-space: pre-wrap; overflow-wrap: anywhere">{{ wishlist.notesByCategory[cat] || '—' }}</div>
+          <UiTextArea v-else
             :model-value="wishlist.notesByCategory[cat] || ''"
             :placeholder="`What ${cat.toLowerCase()} are you looking for?`"
             :rows="3"

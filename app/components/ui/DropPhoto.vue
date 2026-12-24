@@ -81,7 +81,7 @@ function onCropCancel() {
     @dragleave.prevent="!props.readonly && (isDragging = false)"
     @drop.prevent="!props.readonly && onDrop($event)"
   >
-    <input ref="fileInput" type="file" accept="image/*" style="display: none" @change="onFileChange" />
+    <input v-if="!props.readonly" ref="fileInput" type="file" accept="image/*" style="display: none" @change="onFileChange" />
 
     <img
       v-if="src"
@@ -104,7 +104,7 @@ function onCropCancel() {
       "
     >
       <Icon name="camera" :size="26" />
-      <span class="mono" style="font-size: 11px; letter-spacing: 0.06em">+ Photo</span>
+      <span class="mono" style="font-size: 11px; letter-spacing: 0.06em">{{ viewingSharedPage ? 'No photo' : '+ Photo' }}</span>
     </div>
 
     <div
